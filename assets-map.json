@@ -1,0 +1,19 @@
+{
+  "fonts": [
+    {
+      "name": "Bitcount Single",
+      "source": "https://cdn.jsdelivr.net/npm/@fontsource/bitcount-single@4.5.11/index.min.css",
+      "fallback": ["Inter", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"]
+    }
+  ],
+  "scripts": [
+    {
+      "name": "three.js",
+      "source": "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js"
+    }
+  ],
+  "images": [
+    "https://images.justsite.dev/card-preview.png",
+    "https://justsite.local/og-image.png"
+  ]
+}

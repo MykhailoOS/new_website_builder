@@ -1,0 +1,19 @@
+{
+  "name": "justsite/next-gen-builder",
+  "description": "JustSite — no-code website builder with JSON + HBS component compiler and advanced landing page.",
+  "type": "project",
+  "require": {
+    "php": "^8.1",
+    "zordius/lightncandy": "^1.2",
+    "ezyang/htmlpurifier": "^4.15"
+  },
+  "autoload": {
+    "psr-4": {
+      "JustSite\\": "app/"
+    }
+  },
+  "config": {
+    "sort-packages": true,
+    "optimize-autoloader": true
+  }
+}

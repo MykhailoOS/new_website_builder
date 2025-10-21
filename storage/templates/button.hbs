@@ -1,0 +1,11 @@
+{{#if href}}
+  <a class="js-button js-button--{{variant}} js-button-size-{{size}}{{#if disabled}} is-disabled{{/if}}" href="{{href}}" {{#if disabled}}aria-disabled="true" tabindex="-1"{{/if}}>
+    {{#if icon}}<span aria-hidden="true">{{icon}}</span>{{/if}}
+    <span>{{label}}</span>
+  </a>
+{{else}}
+  <button class="js-button js-button--{{variant}} js-button-size-{{size}}{{#if disabled}} is-disabled{{/if}}" type="button" {{#if disabled}}disabled aria-disabled="true"{{/if}}>
+    {{#if icon}}<span aria-hidden="true">{{icon}}</span>{{/if}}
+    <span>{{label}}</span>
+  </button>
+{{/if}}
