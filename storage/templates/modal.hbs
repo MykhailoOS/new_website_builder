@@ -1,0 +1,16 @@
+<section class="js-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="js-modal-header">
+    <h2 id="modal-title">{{title}}</h2>
+  </div>
+  <div class="js-modal-body">
+    <p>{{body}}</p>
+  </div>
+  <div class="js-modal-buttons">
+    {{#if primary.label}}
+      <a class="js-modal-button primary" href="{{primary.href}}">{{primary.label}}</a>
+    {{/if}}
+    {{#if secondary.label}}
+      <a class="js-modal-button secondary" href="{{secondary.href}}">{{secondary.label}}</a>
+    {{/if}}
+  </div>
+</section>

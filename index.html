@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JustSite — Make it simple. No-code конструктор с 3D, glass и JSON + HBS</title>
+  <meta name="description" content="JustSite — no-code (без кода) конструктор сайтов нового поколения. Drag-and-drop (перетаскивание), component generator (генератор компонентов), JSON + HBS (шаблоны), iframe (превью) и Three.js 3D сцена." />
+  <meta name="theme-color" content="#031621" />
+  <meta property="og:title" content="JustSite — Make it simple." />
+  <meta property="og:description" content="Конструктор сайтов нового поколения: 3D hero, glassmorphism, component generator, JSON + HBS." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://justsite.local/" />
+  <meta property="og:image" content="https://justsite.local/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="JustSite — Make it simple." />
+  <meta name="twitter:description" content="Создавай сайт c drag-and-drop, 3D и генератором компонентов." />
+  <meta name="twitter:image" content="https://justsite.local/og-image.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23031621'/><text x='50' y='58' text-anchor='middle' font-size='42' font-family='Inter,Arial,sans-serif' fill='%23ffffff'>JS</text></svg>">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bitcount-single@4.5.11/index.min.css" integrity="sha384-ME2l9czp3yXwqzTu1bzbQGPJ3FyfrPfyqOkL1wuDpYlrFvH0JAVFhVmhoMQuuXvn" crossorigin="anonymous">
+  <style>
+    :root {
+      color-scheme: dark;
+      --font-display: "Bitcount Single", "Inter", "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
+      --font-body: "Inter", "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
+      --bg: #02060d;
+      --bg-soft: #091322;
+      --text: #f5fcff;
+      --muted: #7b8ea8;
+      --accent: #34ffd8;
+      --accent-2: #68a0ff;
+      --glass-bg: rgba(12, 23, 40, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-blur: 18px;
+      --shadow: 0 42px 120px rgba(2, 7, 16, 0.55);
+      --max-width: 1280px;
+      --gutter: clamp(20px, 5vw, 40px);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        --bg: #f2f6ff;
+        --bg-soft: #ffffff;
+        --text: #081020;
+        --muted: #5b6782;
+        --glass-bg: rgba(255, 255, 255, 0.82);
+        --glass-border: rgba(7, 18, 38, 0.12);
+        --shadow: 0 28px 70px rgba(10, 30, 60, 0.16);
+      }
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(52,255,216,0.18), transparent 60%),
+                  radial-gradient(900px 520px at 90% 0%, rgba(104,160,255,0.18), transparent 65%),
+                  var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .preloader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease;
+    }
+
+    .preloader.hidden { opacity: 0; pointer-events: none; }
+
+    .preloader .pulse {
+      width: 92px;
+      height: 92px;
+      border-radius: 28px;
+      position: relative;
+      background: linear-gradient(135deg, rgba(52,255,216,0.85), rgba(104,160,255,0.85));
+      box-shadow: 0 32px 80px rgba(52,255,216,0.35);
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+
+    .preloader .pulse::after {
+      content: "JS";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      letter-spacing: 0.22em;
+      font-size: 20px;
+      color: #021423;
+    }
+
+    .preloader p { margin-top: 18px; color: var(--muted); letter-spacing: 0.2em; font-size: 12px; text-transform: uppercase; }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.08) rotate(4deg); }
+    }
+
+    header.nav {
+      width: min(var(--max-width), 94vw);
+      margin: 28px auto 0;
+      padding: 14px clamp(18px, 3vw, 28px);
+      border-radius: 20px;
+      position: sticky;
+      top: 20px;
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(12,23,40,0.82), rgba(12,23,40,0.58));
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      z-index: 30;
+    }
+
+    header.nav .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    header.nav .logo .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(140deg, rgba(52,255,216,0.9), rgba(104,160,255,0.9));
+      display: grid;
+      place-items: center;
+      color: #021423;
+      font-family: var(--font-display);
+      letter-spacing: 0.18em;
+      font-size: 13px;
+    }
+
+    header.nav nav {
+      display: flex;
+      gap: clamp(12px, 2vw, 20px);
+      align-items: center;
+    }
+
+    header.nav nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s ease;
+    }
+
+    header.nav nav a:hover,
+    header.nav nav a:focus-visible {
+      color: var(--accent);
+      outline: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      color: #02131f;
+      box-shadow: 0 18px 60px rgba(52,255,216,0.35);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: rgba(255,255,255,0.18);
+      color: var(--text);
+    }
+
+    .btn:hover,
+    .btn:focus-visible { transform: translateY(-2px); outline: none; }
+
+    main { flex: 1; display: flex; flex-direction: column; gap: clamp(96px, 18vw, 160px); padding: clamp(48px, 6vw, 80px) 0 120px; }
+
+    section {
+      width: min(var(--max-width), 92vw);
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      text-transform: uppercase;
+      letter-spacing: 0.32em;
+      font-size: clamp(16px, 2vw, 22px);
+      color: var(--muted);
+      margin-bottom: clamp(28px, 4vw, 44px);
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      border-radius: 28px;
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(var(--glass-blur)) saturate(135%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(135%);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(32px, 6vw, 64px);
+      align-items: center;
+      position: relative;
+    }
+
+    .hero-copy h1 {
+      font-family: var(--font-display);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      font-size: clamp(32px, 6vw, 64px);
+      margin: 0 0 24px;
+      line-height: 1.05;
+    }
+
+    .hero-copy p {
+      font-size: clamp(18px, 2vw, 22px);
+      color: var(--muted);
+      margin: 0 0 30px;
+      max-width: 540px;
+    }
+
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 18px; }
+
+    .hero-stats { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 18px; }
+    .hero-stats .card { padding: 18px 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); background: rgba(9,19,34,0.55); }
+    .hero-stats .card strong { font-family: var(--font-display); letter-spacing: 0.16em; font-size: 16px; }
+    .hero-stats .card span { display: block; color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+    .hero-scene {
+      position: relative;
+      min-height: clamp(340px, 38vw, 520px);
+      border-radius: 36px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .hero-scene canvas, .hero-scene .webgl-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero-scene .webgl-fallback { display: none; place-items: center; color: var(--muted); background: rgba(3,12,22,0.8); font-size: 14px; }
+
+    .hero-scene .layer {
+      position: absolute;
+      border-radius: 50%;
+      mix-blend-mode: screen;
+      opacity: 0.5;
+      pointer-events: none;
+      transition: transform 0.3s ease;
+    }
+
+    .layer.l1 { width: 220px; height: 220px; top: 12%; left: 18%; background: radial-gradient(circle, rgba(52,255,216,0.4), transparent 70%); }
+    .layer.l2 { width: 320px; height: 320px; bottom: -12%; right: 6%; background: radial-gradient(circle, rgba(104,160,255,0.35), transparent 70%); }
+
+    .value-props {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .value-card {
+      padding: 28px;
+      border-radius: 24px;
+      background: rgba(10,22,36,0.65);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: grid;
+      gap: 14px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .value-card:hover { transform: translateY(-4px); border-color: rgba(52,255,216,0.45); }
+    .value-card .icon { font-size: 28px; }
+    .value-card h3 { margin: 0; font-family: var(--font-display); letter-spacing: 0.18em; font-size: 14px; }
+    .value-card p { margin: 0; color: var(--muted); }
+
+    .live-demo {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(32px, 5vw, 56px);
+      align-items: center;
+    }
+
+    .live-demo iframe {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border: 0;
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      background: rgba(5,10,20,0.8);
+    }
+
+    .generator {
+      padding: clamp(32px, 5vw, 48px);
+      display: grid;
+      gap: clamp(28px, 4vw, 48px);
+    }
+
+    .generator-grid {
+      display: grid;
+      gap: clamp(28px, 4vw, 36px);
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .gen-components { display: grid; gap: 16px; }
+    .gen-components button {
+      text-align: left;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      padding: 18px 20px;
+      color: var(--text);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .gen-components button[aria-pressed="true"] {
+      border-color: rgba(52,255,216,0.6);
+      transform: translateY(-2px);
+    }
+
+    .gen-meta { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    .gen-form { display: grid; gap: 16px; }
+    .gen-field { display: grid; gap: 6px; }
+    .gen-field label { font-size: 12px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+    .gen-field input,
+    .gen-field textarea,
+    .gen-field select {
+      border-radius: 14px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font: inherit;
+    }
+
+    .gen-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .gen-list-item {
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.28);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .gen-list-item label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .gen-list-item input,
+    .gen-list-item textarea {
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font: inherit;
+      padding: 10px 12px;
+    }
+
+    .gen-json {
+      display: grid;
+      gap: 12px;
+    }
+
+    .gen-json textarea,
+    .gen-hbs textarea {
+      min-height: 160px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.35);
+      color: var(--text);
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 13px;
+      padding: 14px;
+      resize: vertical;
+    }
+
+    .gen-preview iframe {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      background: rgba(2,8,16,0.88);
+      min-height: 280px;
+      box-shadow: var(--shadow);
+    }
+
+    .workflow-grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .workflow-step {
+      padding: 26px;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(9,19,34,0.6);
+      display: grid;
+      gap: 10px;
+    }
+
+    .workflow-step span {
+      font-family: var(--font-display);
+      letter-spacing: 0.18em;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .workflow-step h3 { margin: 0; font-size: 18px; }
+    .workflow-step p { margin: 0; color: var(--muted); }
+
+    .showcase-grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    .showcase-card {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      aspect-ratio: 4 / 3;
+      background: linear-gradient(135deg, rgba(52,255,216,0.16), rgba(104,160,255,0.12));
+      display: flex;
+      align-items: flex-end;
+      padding: 20px;
+    }
+
+    .showcase-card h4 { margin: 0; font-family: var(--font-display); letter-spacing: 0.16em; font-size: 14px; }
+
+    .logos {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 18px;
+    }
+
+    .logo-tile {
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 16px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(5,12,20,0.65);
+    }
+
+    .pricing {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+
+    .pricing-card {
+      padding: 32px;
+      border-radius: 28px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(5,14,25,0.7);
+      display: grid;
+      gap: 16px;
+    }
+
+    .pricing-card h3 { margin: 0; font-family: var(--font-display); letter-spacing: 0.2em; }
+    .pricing-card ul { margin: 0; padding-left: 18px; color: var(--muted); display: grid; gap: 8px; }
+
+    .faq { display: grid; gap: 12px; }
+    .faq details { border-radius: 20px; border: 1px solid rgba(255,255,255,0.12); padding: 18px 22px; background: rgba(7,14,24,0.7); }
+    .faq summary { cursor: pointer; font-family: var(--font-display); letter-spacing: 0.14em; font-size: 14px; }
+    .faq p { margin: 12px 0 0; color: var(--muted); }
+
+    .cta-footer {
+      margin-top: 80px;
+      padding: clamp(32px, 6vw, 60px);
+      text-align: center;
+      display: grid;
+      gap: 24px;
+    }
+
+    .cta-footer form {
+      display: grid;
+      gap: 16px;
+      justify-items: center;
+    }
+
+    .cta-footer input[type="email"] {
+      width: min(420px, 94vw);
+      border-radius: 999px;
+      padding: 14px 20px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.4);
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    footer { margin: 40px auto 20px; width: min(var(--max-width), 92vw); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 13px; }
+
+    a { color: inherit; }
+
+    @media (max-width: 1080px) {
+      .hero, .live-demo { grid-template-columns: 1fr; }
+      .hero-scene { order: -1; }
+      header.nav { flex-direction: column; gap: 16px; position: static; }
+    }
+
+    @media (max-width: 920px) {
+      .generator-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preloader" role="status" aria-live="polite">
+    <div class="pulse"></div>
+    <p>Загрузка интерфейса</p>
+  </div>
+
+  <header class="nav" aria-label="Основная навигация">
+    <div class="logo">
+      <div class="mark" aria-hidden="true">JS</div>
+      <div>
+        <strong style="font-family: var(--font-display); letter-spacing:0.22em; text-transform:uppercase;">JustSite</strong>
+        <div style="font-size:12px; letter-spacing:0.12em; color:var(--muted); text-transform:uppercase;">Make it simple.</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#value">Преимущества</a>
+      <a href="#demo">Canvas</a>
+      <a href="#generator">Library</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#pricing">Pricing</a>
+      <a class="btn btn-outline" href="#cta">Запросить доступ</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="hero-copy">
+        <h1>Make it simple.</h1>
+        <p>JustSite — конструктор сайтов нового поколения. Drag-and-drop (перетаскивание), трёхмерная сцена на Three.js, glassmorphism и component generator (генератор компонентов) с JSON + HBS (шаблоны). Всё — в одном no-code (без кода) пространстве.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#cta">Запросить доступ</a>
+          <a class="btn btn-outline" href="#demo">Смотреть демо</a>
+        </div>
+        <div class="hero-stats">
+          <div class="card"><strong>60 сек.</strong><span>Чтобы собрать hero с 3D и parallax</span></div>
+          <div class="card"><strong>30+ блоков</strong><span>Готовые стеклянные секции</span></div>
+          <div class="card"><strong>iframe (превью)</strong><span>Sandbox без риска поломать проект</span></div>
+        </div>
+      </div>
+      <div class="hero-scene glass" aria-hidden="true">
+        <div class="layer l1" data-depth="0.15"></div>
+        <div class="layer l2" data-depth="0.3"></div>
+        <canvas id="hero-canvas" role="presentation"></canvas>
+        <div class="webgl-fallback" data-fallback>WebGL недоступен — показываем статичную сцену.</div>
+      </div>
+    </section>
+
+    <section id="value">
+      <div class="section-title">Почему JustSite</div>
+      <div class="value-props">
+        <article class="value-card glass"><div class="icon">⚡</div><h3>Мгновенная сборка</h3><p>Секции подключаются и настраиваются в пару кликов. Drag-and-drop (перетаскивание) и мгновенные превью.</p></article>
+        <article class="value-card glass"><div class="icon">🧊</div><h3>Glassmorphism ядро</h3><p>Каждый блок с адаптивными стеклянными панелями, подсветкой и плавными градиентами.</p></article>
+        <article class="value-card glass"><div class="icon">🧠</div><h3>JSON + HBS</h3><p>Компоненты описываются данными, генерируются через шаблоны и рендерятся безопасно.</p></article>
+        <article class="value-card glass"><div class="icon">🛰️</div><h3>API &amp; экспорт</h3><p>Сохранение проектов, экспорт ZIP и подключение к любым headless CMS.</p></article>
+      </div>
+    </section>
+
+    <section class="live-demo" id="demo">
+      <div>
+        <div class="section-title">Live Canvas Demo</div>
+        <h2 style="font-family: var(--font-display); letter-spacing:0.26em; text-transform:uppercase; font-size:28px;">Канвас в реальном времени</h2>
+        <p style="color:var(--muted); font-size:16px; max-width:520px;">Переключись в режим Canvas и увидь, как drag-and-drop (перетаскивание) и parallax работают прямо в браузере. Все изменения моментально попадают в iframe (превью) с безопасным sandbox.</p>
+        <ul style="color:var(--muted); font-size:14px; line-height:1.8; padding-left:20px;">
+          <li>Three.js сценка с neon-light, автоматическая пауза при скрытии вкладки.</li>
+          <li>Настройки темы, сетки и стеклянных панелей в инспекторе.</li>
+          <li>История действий, undo/redo и быстрый экспорт.</li>
+        </ul>
+      </div>
+      <iframe title="JustSite Canvas" src="/public/index.php?embed=1" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+    </section>
+
+    <section class="generator glass" id="generator" aria-labelledby="generator-title">
+      <div class="section-title">Library &amp; Generator</div>
+      <h2 id="generator-title" style="font-family: var(--font-display); letter-spacing:0.24em; text-transform:uppercase;">JSON меняешь — HTML появляется</h2>
+      <p class="gen-meta">Выбери компонент, настрой поля через schema-driven форму, измени JSON и получи свежий HTML через component generator (генератор компонентов). Всё рендерится в sandbox iframe с помощью JSON + HBS (шаблоны).</p>
+      <div class="generator-grid">
+        <div>
+          <h3 style="font-family:var(--font-display); letter-spacing:0.2em; text-transform:uppercase; font-size:14px;">Компоненты</h3>
+          <div class="gen-components" id="gen-component-list" role="listbox" aria-label="Выбор компонента"></div>
+          <div class="gen-json">
+            <label for="gen-json">JSON</label>
+            <textarea id="gen-json" spellcheck="false" aria-live="polite"></textarea>
+          </div>
+          <div class="gen-hbs">
+            <label for="gen-hbs">HBS шаблон</label>
+            <textarea id="gen-hbs" spellcheck="false"></textarea>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-family:var(--font-display); letter-spacing:0.2em; text-transform:uppercase; font-size:14px;">Схема</h3>
+          <form class="gen-form" id="gen-form"></form>
+          <button class="btn btn-primary" type="button" id="gen-compile">Скомпилировать</button>
+          <div id="gen-status" style="font-size:13px; color:var(--muted);"></div>
+        </div>
+        <div class="gen-preview">
+          <h3 style="font-family:var(--font-display); letter-spacing:0.2em; text-transform:uppercase; font-size:14px;">Результат</h3>
+          <iframe id="gen-preview" title="Sandbox preview" sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="section-title">Workflow</div>
+      <div class="workflow-grid">
+        <article class="workflow-step glass"><span>Шаг 01 ▸ Собери</span><h3>Блоки из библиотеки</h3><p>Перетаскивай готовые элементы, комбинируй 3D hero, сетки и CTA.</p></article>
+        <article class="workflow-step glass"><span>Шаг 02 ▸ Настрой</span><h3>JSON + HBS</h3><p>Измени данные в инспекторе или напрямую в JSON. Генератор обновит HTML и подсветит предупреждения.</p></article>
+        <article class="workflow-step glass"><span>Шаг 03 ▸ Опубликуй</span><h3>Экспорт ZIP</h3><p>Безопасный экспорт со всеми ассетами и карта assets-map.json для последующего деплоя.</p></article>
+      </div>
+    </section>
+
+    <section id="templates">
+      <div class="section-title">Templates &amp; Showcase</div>
+      <div class="showcase-grid">
+        <div class="showcase-card glass"><h4>AI Launch</h4></div>
+        <div class="showcase-card glass"><h4>Studio</h4></div>
+        <div class="showcase-card glass"><h4>Crypto Hub</h4></div>
+        <div class="showcase-card glass"><h4>Product Tour</h4></div>
+        <div class="showcase-card glass"><h4>Agency Grid</h4></div>
+        <div class="showcase-card glass"><h4>Minimal SaaS</h4></div>
+      </div>
+    </section>
+
+    <section id="social">
+      <div class="section-title">Social Proof</div>
+      <p style="color:var(--muted); max-width:520px; font-size:16px;">Доверяют команды, которые ship-ят быстрее: от инди-разработчиков до студий, создающих десятки лендингов в месяц.</p>
+      <div class="logos">
+        <div class="logo-tile">Cursor Labs</div>
+        <div class="logo-tile">Trae</div>
+        <div class="logo-tile">Hyperfound</div>
+        <div class="logo-tile">Nebula AI</div>
+        <div class="logo-tile">SoloOps</div>
+        <div class="logo-tile">GridForge</div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="section-title">Pricing Teaser</div>
+      <div class="pricing">
+        <article class="pricing-card glass">
+          <h3>Early Access</h3>
+          <p style="color:var(--muted);">Для первых апдейтов и еженедельных релизов.</p>
+          <ul>
+            <li>Неограниченные проекты</li>
+            <li>Экспорт ZIP + assets-map.json</li>
+            <li>Песочница iframe для клиентов</li>
+          </ul>
+          <a class="btn btn-outline" href="#cta">Запросить доступ</a>
+        </article>
+        <article class="pricing-card glass" style="border-color:rgba(52,255,216,0.4);">
+          <h3>Pro Studio</h3>
+          <p style="color:var(--muted);">Для агентств и продуктовых команд.</p>
+          <ul>
+            <li>Командный доступ и роли</li>
+            <li>Компонентные библиотеки</li>
+            <li>API публикация в S3/Vercel</li>
+          </ul>
+          <a class="btn btn-primary" href="#cta">Запросить доступ</a>
+        </article>
+        <article class="pricing-card glass">
+          <h3>Enterprise</h3>
+          <p style="color:var(--muted);">Для корпораций с собственным стеком.</p>
+          <ul>
+            <li>Single-tenant развёртывание</li>
+            <li>SOC2 / GDPR ready</li>
+            <li>Custom CSP и интеграции</li>
+          </ul>
+          <a class="btn btn-outline" href="mailto:sales@justsite.dev">Связаться</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="section-title">FAQ</div>
+      <div class="faq">
+        <details open><summary>Что такое JustSite?</summary><p>Это no-code (без кода) конструктор, в котором визуальный Canvas связан с JSON + HBS (шаблоны). Вы получаете контроль разработчика и скорость дизайнера.</p></details>
+        <details><summary>Как работает component generator?</summary><p>Вы выбираете компонент, редактируете схему. Мы отправляем данные на сервер, где LightnCandy компилирует HBS и HTMLPurifier гарантирует безопасность.</p></details>
+        <details><summary>Можно ли подключить свои шаблоны?</summary><p>Да. Загружайте новые HBS-файлы в библиотеку, описывайте schema и используйте их в Canvas. Генератор поддерживает partials и helpers.</p></details>
+        <details><summary>Безопасно ли iframe (превью)?</summary><p>Превью работает в sandbox iframe с жёстким Content-Security-Policy. Никаких inline-скриптов и утечек данных.</p></details>
+        <details><summary>Есть ли drag-and-drop (перетаскивание)?</summary><p>Да, канвас поддерживает drag-and-drop, history, undo/redo и горячие клавиши.</p></details>
+        <details><summary>Как экспортировать результат?</summary><p>Через export.zip — вы получаете index.html, assets-map.json и статические ассеты, готовые к деплою.</p></details>
+      </div>
+    </section>
+
+    <section class="cta-footer glass" id="cta">
+      <h2 style="font-family:var(--font-display); letter-spacing:0.28em; text-transform:uppercase; font-size:24px;">Готовы сделать просто?</h2>
+      <p style="color:var(--muted); max-width:520px; margin:0 auto;">Подпишитесь, чтобы получить ранний доступ, новые шаблоны и приглашение на живой демо.</p>
+      <form>
+        <label class="sr-only" for="cta-email">E-mail</label>
+        <input id="cta-email" type="email" name="email" placeholder="name@company.com" required aria-required="true" />
+        <button class="btn btn-primary" type="submit">Отправить</button>
+        <small style="color:var(--muted);">Нажимая кнопку, вы соглашаетесь с политикой обработки данных.</small>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <span>© <span id="year"></span> JustSite.</span>
+    <a href="#faq">FAQ</a>
+  </footer>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "JustSite",
+    "url": "https://justsite.local/",
+    "alternateName": "JustSite — Make it simple.",
+    "inLanguage": "ru",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://justsite.local/?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "JustSite",
+      "logo": "https://justsite.local/logo.svg"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js";
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const preloader = document.querySelector('.preloader');
+    setTimeout(() => preloader.classList.add('hidden'), 950);
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Hero parallax
+    const layers = document.querySelectorAll('.hero-scene [data-depth]');
+    let rafId;
+    let pointer = { x: 0, y: 0 };
+    function updateParallax() {
+      layers.forEach((layer) => {
+        const depth = parseFloat(layer.dataset.depth || '0.1');
+        layer.style.transform = `translate3d(${pointer.x * depth}px, ${pointer.y * depth}px, 0)`;
+      });
+      rafId = requestAnimationFrame(updateParallax);
+    }
+    if (!prefersReducedMotion) {
+      window.addEventListener('pointermove', (event) => {
+        const bounds = document.querySelector('.hero').getBoundingClientRect();
+        pointer.x = (event.clientX - bounds.width / 2) * 0.02;
+        pointer.y = (event.clientY - bounds.height / 2) * 0.02;
+      });
+      updateParallax();
+    }
+
+    // Hero Three.js
+    const canvas = document.getElementById('hero-canvas');
+    let renderer, scene, camera, cube, frame;
+    function initHeroScene() {
+      if (!canvas || prefersReducedMotion) {
+        canvas?.remove();
+        const fallback = document.querySelector('[data-fallback]');
+        if (fallback) fallback.style.display = 'grid';
+        return;
+      }
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(36, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+        camera.position.set(0, 0.4, 4.2);
+
+        const ambient = new THREE.AmbientLight(0x66aaff, 0.6);
+        const spot = new THREE.SpotLight(0x34ffd8, 2.4, 12, Math.PI / 6, 0.4, 1.2);
+        spot.position.set(2.5, 3.2, 4.2);
+        scene.add(ambient, spot);
+
+        const geo = new THREE.IcosahedronGeometry(1.2, 1);
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x0f1830,
+          metalness: 0.4,
+          roughness: 0.2,
+          emissive: 0x112244,
+          emissiveIntensity: 0.4,
+          transparent: true,
+          opacity: 0.9,
+        });
+        cube = new THREE.Mesh(geo, mat);
+        cube.castShadow = true;
+        cube.receiveShadow = true;
+        scene.add(cube);
+
+        const ringGeo = new THREE.TorusGeometry(1.8, 0.04, 32, 200);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0x34ffd8, transparent: true, opacity: 0.25 });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2;
+        scene.add(ring);
+
+        const particlesGeo = new THREE.BufferGeometry();
+        const particlesCount = 550;
+        const positions = new Float32Array(particlesCount * 3);
+        for (let i = 0; i < particlesCount; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * 6;
+          positions[i * 3 + 1] = (Math.random() - 0.5) * 4;
+          positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
+        }
+        particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const particlesMat = new THREE.PointsMaterial({ color: 0x68a0ff, size: 0.02, transparent: true, opacity: 0.6 });
+        const particles = new THREE.Points(particlesGeo, particlesMat);
+        scene.add(particles);
+
+        function resize() {
+          const { clientWidth, clientHeight } = canvas;
+          renderer.setSize(clientWidth, clientHeight, false);
+          camera.aspect = clientWidth / clientHeight;
+          camera.updateProjectionMatrix();
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const animate = () => {
+          frame = requestAnimationFrame(animate);
+          cube.rotation.x += 0.0036;
+          cube.rotation.y += 0.0042;
+          renderer.render(scene, camera);
+        };
+        animate();
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) cancelAnimationFrame(frame);
+          else animate();
+        });
+      } catch (error) {
+        console.warn('Three.js disabled', error);
+        canvas.remove();
+        const fallback = document.querySelector('[data-fallback]');
+        if (fallback) fallback.style.display = 'grid';
+      }
+    }
+    initHeroScene();
+
+    // Generator logic
+    const generatorComponents = [
+      {
+        id: 'button',
+        name: 'Неон-кнопка',
+        description: 'CTA с подсветкой и emoji.',
+        json: { label: 'Запросить демо', href: '#cta', variant: 'primary', size: 'md', icon: '⚡', disabled: false },
+        hbs: document.getElementById('button-template')?.textContent || `{{#if href}}
+  <a class="js-button js-button--{{variant}} js-button-size-{{size}}{{#if disabled}} is-disabled{{/if}}" href="{{href}}" {{#if disabled}}aria-disabled="true" tabindex="-1"{{/if}}>
+    {{#if icon}}<span aria-hidden="true">{{icon}}</span>{{/if}}
+    <span>{{label}}</span>
+  </a>
+{{else}}
+  <button class="js-button js-button--{{variant}} js-button-size-{{size}}{{#if disabled}} is-disabled{{/if}}" type="button" {{#if disabled}}disabled aria-disabled="true"{{/if}}>
+    {{#if icon}}<span aria-hidden="true">{{icon}}</span>{{/if}}
+    <span>{{label}}</span>
+  </button>
+{{/if}}`,
+        schema: [
+          { name: 'label', label: 'Текст', type: 'text' },
+          { name: 'href', label: 'Ссылка', type: 'url' },
+          { name: 'icon', label: 'Иконка', type: 'text' },
+          { name: 'variant', label: 'Вариант', type: 'select', options: ['primary', 'secondary', 'outline'] },
+          { name: 'size', label: 'Размер', type: 'select', options: ['sm', 'md', 'lg'] },
+          { name: 'disabled', label: 'Отключена', type: 'checkbox' }
+        ]
+      },
+      {
+        id: 'card',
+        name: 'Инфо-карточка',
+        description: 'Контент с изображением и списком.',
+        json: {
+          eyebrow: 'Библиотека',
+          title: 'Готовые стеклянные блоки',
+          text: 'Взрывная коллекция hero, сеток и CTA. Настраивай без кода.',
+          image: { src: 'https://images.justsite.dev/card-preview.png', alt: 'UI превью JustSite' },
+          items: [
+            { title: '3D hero', description: 'Параллакс + neon light.' },
+            { title: 'Bootstrap-friendly', description: 'Готово к Bootstrap 5.3.' }
+          ]
+        },
+        hbs: document.getElementById('card-template')?.textContent || `<article class="js-card" aria-label="{{title}}">
+  {{#if image.src}}
+    <figure class="card-image">
+      <img src="{{image.src}}" alt="{{image.alt}}" loading="lazy" />
+    </figure>
+  {{/if}}
+  <div class="card-body">
+    {{#if eyebrow}}<p class="card-eyebrow">{{uppercase eyebrow}}</p>{{/if}}
+    <h2 class="card-title">{{title}}</h2>
+    {{#if text}}<p class="card-text">{{text}}</p>{{/if}}
+    {{#if items}}
+      <div class="card-items">
+        {{#each items}}
+          <div class="card-item">
+            {{#if title}}<h3>{{title}}</h3>{{/if}}
+            {{#if description}}<p>{{description}}</p>{{/if}}
+          </div>
+        {{/each}}
+      </div>
+    {{/if}}
+  </div>
+</article>`,
+        schema: [
+          { name: 'eyebrow', label: 'Eyebrow', type: 'text' },
+          { name: 'title', label: 'Заголовок', type: 'text' },
+          { name: 'text', label: 'Описание', type: 'textarea' },
+          { name: 'image.src', label: 'URL изображения', type: 'url' },
+          { name: 'image.alt', label: 'Alt текст', type: 'text' },
+          {
+            name: 'items', label: 'Пункты', type: 'list', fields: [
+              { name: 'title', label: 'Название', type: 'text' },
+              { name: 'description', label: 'Текст', type: 'textarea' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'modal',
+        name: 'Модальное окно',
+        description: 'Запрос доступа с двойным CTA.',
+        json: {
+          title: 'Запросите ранний доступ',
+          body: 'Оставьте почту, чтобы получить приглашение в JustSite Canvas.',
+          primary: { label: 'Стать ранним пользователем', href: '#cta' },
+          secondary: { label: 'Смотреть демо', href: '#demo' }
+        },
+        hbs: document.getElementById('modal-template')?.textContent || `<section class="js-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="js-modal-header">
+    <h2 id="modal-title">{{title}}</h2>
+  </div>
+  <div class="js-modal-body">
+    <p>{{body}}</p>
+  </div>
+  <div class="js-modal-buttons">
+    {{#if primary.label}}
+      <a class="js-modal-button primary" href="{{primary.href}}">{{primary.label}}</a>
+    {{/if}}
+    {{#if secondary.label}}
+      <a class="js-modal-button secondary" href="{{secondary.href}}">{{secondary.label}}</a>
+    {{/if}}
+  </div>
+</section>`,
+        schema: [
+          { name: 'title', label: 'Заголовок', type: 'text' },
+          { name: 'body', label: 'Текст', type: 'textarea' },
+          { name: 'primary.label', label: 'Primary CTA', type: 'text' },
+          { name: 'primary.href', label: 'Primary href', type: 'url' },
+          { name: 'secondary.label', label: 'Secondary CTA', type: 'text' },
+          { name: 'secondary.href', label: 'Secondary href', type: 'url' }
+        ]
+      }
+    ];
+
+    const componentList = document.getElementById('gen-component-list');
+    const jsonTextarea = document.getElementById('gen-json');
+    const hbsTextarea = document.getElementById('gen-hbs');
+    const genForm = document.getElementById('gen-form');
+    const genCompile = document.getElementById('gen-compile');
+    const genStatus = document.getElementById('gen-status');
+    const genPreview = document.getElementById('gen-preview');
+    let activeComponent = generatorComponents[0];
+    let csrfToken = null;
+
+    function fetchCsrfToken() {
+      return fetch('/public/api.php?action=csrf.token')
+        .then((res) => res.json())
+        .then((json) => {
+          if (json?.ok) {
+            csrfToken = json.data.token;
+          }
+        })
+        .catch(() => {});
+    }
+
+    function renderComponentButtons() {
+      componentList.innerHTML = '';
+      generatorComponents.forEach((component) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `${component.name}`;
+        btn.dataset.id = component.id;
+        btn.setAttribute('aria-pressed', component.id === activeComponent.id);
+        btn.addEventListener('click', () => {
+          activeComponent = component;
+          renderComponentButtons();
+          fillGenerator();
+        });
+        componentList.appendChild(btn);
+      });
+    }
+
+    function deepClone(value) {
+      try { return structuredClone(value); } catch { return JSON.parse(JSON.stringify(value)); }
+    }
+
+    function getByPath(obj, path) {
+      return path.split('.').reduce((acc, key) => acc && acc[key], obj);
+    }
+
+    function setByPath(obj, path, value) {
+      const parts = path.split('.');
+      let ref = obj;
+      parts.forEach((key, idx) => {
+        if (idx === parts.length - 1) {
+          ref[key] = value;
+        } else {
+          if (typeof ref[key] !== 'object' || !ref[key]) ref[key] = {};
+          ref = ref[key];
+        }
+      });
+    }
+
+    function fillGenerator() {
+      const data = deepClone(activeComponent.json);
+      jsonTextarea.value = JSON.stringify(data, null, 2);
+      hbsTextarea.value = activeComponent.hbs.trim();
+      genForm.innerHTML = '';
+      activeComponent.schema.forEach((field) => {
+        const group = document.createElement('div');
+        group.className = 'gen-field';
+        const label = document.createElement('label');
+        label.textContent = field.label || field.name;
+        group.appendChild(label);
+        let control;
+        const value = field.type === 'list' ? getByPath(data, field.name) || [] : getByPath(data, field.name) ?? '';
+        switch (field.type) {
+          case 'textarea':
+            control = document.createElement('textarea');
+            control.value = value;
+            break;
+          case 'checkbox':
+            control = document.createElement('input');
+            control.type = 'checkbox';
+            control.checked = Boolean(value);
+            break;
+          case 'select':
+            control = document.createElement('select');
+            (field.options || []).forEach((option) => {
+              const opt = document.createElement('option');
+              opt.value = option;
+              opt.textContent = option;
+              if (option === value) opt.selected = true;
+              control.appendChild(opt);
+            });
+            break;
+          case 'list':
+            control = document.createElement('div');
+            control.className = 'gen-list';
+            (value || []).forEach((item, index) => {
+              const container = document.createElement('div');
+              container.className = 'gen-list-item';
+              (field.fields || []).forEach((subField) => {
+                const subLabel = document.createElement('label');
+                subLabel.textContent = subField.label;
+                const subInput = document.createElement(subField.type === 'textarea' ? 'textarea' : 'input');
+                if (subField.type !== 'textarea') subInput.type = subField.type === 'url' ? 'url' : 'text';
+                subInput.value = getByPath(item, subField.name) ?? '';
+                subInput.addEventListener('input', () => {
+                  const json = JSON.parse(jsonTextarea.value || '{}');
+                  const target = getByPath(json, field.name) || [];
+                  if (!target[index]) target[index] = {};
+                  setByPath(target[index], subField.name, subInput.value);
+                  setByPath(json, field.name, target);
+                  jsonTextarea.value = JSON.stringify(json, null, 2);
+                });
+                container.appendChild(subLabel);
+                container.appendChild(subInput);
+              });
+              control.appendChild(container);
+            });
+            break;
+          default:
+            control = document.createElement('input');
+            control.type = field.type === 'url' ? 'url' : 'text';
+            control.value = value;
+        }
+        if (field.type !== 'list') {
+          control.addEventListener(field.type === 'checkbox' ? 'change' : 'input', () => {
+            try {
+              const json = JSON.parse(jsonTextarea.value || '{}');
+              const val = field.type === 'checkbox' ? control.checked : control.value;
+              setByPath(json, field.name, val);
+              jsonTextarea.value = JSON.stringify(json, null, 2);
+            } catch (error) {
+              console.warn('JSON parse error', error);
+            }
+          });
+        }
+        group.appendChild(control);
+        genForm.appendChild(group);
+      });
+      compile();
+    }
+
+    function compile() {
+      if (!csrfToken) {
+        fetchCsrfToken().then(run);
+      } else {
+        run();
+      }
+      function run() {
+        let payloadJson;
+        try {
+          payloadJson = JSON.parse(jsonTextarea.value || '{}');
+        } catch (error) {
+          genStatus.textContent = 'Ошибка JSON: ' + error.message;
+          return;
+        }
+        genStatus.textContent = 'Компиляция…';
+        fetch('/public/api.php?action=compile', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken || ''
+          },
+          body: JSON.stringify({
+            component: activeComponent.id,
+            json: payloadJson,
+            hbs: hbsTextarea.value,
+            options: { sanitize: true }
+          })
+        })
+          .then((res) => res.json())
+          .then((json) => {
+            if (!json.ok) throw new Error(json.error?.message || 'Не удалось скомпилировать');
+            const payload = json.data || {};
+            const warning = Array.isArray(payload.warnings) && payload.warnings.length
+              ? payload.warnings.join(' • ')
+              : 'Готово';
+            genStatus.textContent = warning;
+            genPreview.srcdoc = `<!doctype html><html lang=\"ru\"><head><meta charset=\"utf-8\" /><style>body{margin:0;padding:24px;background:#02060d;color:#f5fcff;font-family:Inter,Segoe UI,sans-serif;} a{color:#34ffd8;font-weight:600;text-decoration:none;} .js-button{display:inline-flex;gap:10px;padding:12px 22px;border-radius:999px;background:linear-gradient(120deg,#34ffd8,#68a0ff);color:#02131f;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;} .js-card{display:grid;gap:18px;background:rgba(255,255,255,0.03);border-radius:22px;padding:24px;border:1px solid rgba(255,255,255,0.08);} .js-modal{display:grid;gap:16px;background:rgba(3,12,20,0.8);border-radius:20px;padding:24px;border:1px solid rgba(255,255,255,0.12);} .js-modal-buttons{display:flex;gap:12px;flex-wrap:wrap;} .js-modal-button{padding:10px 18px;border-radius:14px;text-transform:uppercase;letter-spacing:0.08em;} .js-modal-button.primary{background:linear-gradient(120deg,#34ffd8,#68a0ff);color:#02131f;} .js-modal-button.secondary{background:rgba(255,255,255,0.12);color:#f5fcff;}</style></head><body>${payload.html || ''}</body></html>`;
+          })
+          .catch((error) => {
+            genStatus.textContent = error.message;
+          });
+      }
+    }
+
+    genCompile.addEventListener('click', compile);
+
+    renderComponentButtons();
+    fetchCsrfToken().finally(fillGenerator);
+  </script>
+
+  <script type="text/plain" id="button-template"></script>
+  <script type="text/plain" id="card-template"></script>
+  <script type="text/plain" id="modal-template"></script>
+</body>
+</html>

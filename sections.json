@@ -1,0 +1,68 @@
+{
+  "hero": {
+    "title": "Make it simple.",
+    "subtitle": "JustSite — конструктор сайтов нового поколения",
+    "bullets": [
+      "Three.js 3D hero",
+      "Glassmorphism и parallax",
+      "Drag-and-drop (перетаскивание)"
+    ],
+    "ctaPrimary": "Запросить доступ",
+    "ctaSecondary": "Смотреть демо"
+  },
+  "valueProps": [
+    { "icon": "⚡", "title": "Мгновенная сборка", "text": "Drag-and-drop и мгновенные превью." },
+    { "icon": "🧊", "title": "Glassmorphism ядро", "text": "Стеклянные панели, неон, тёмная тема." },
+    { "icon": "🧠", "title": "JSON + HBS", "text": "Компоненты управляются данными и шаблонами." },
+    { "icon": "🛰️", "title": "API & Export", "text": "Сохранение проектов и ZIP-экспорт." }
+  ],
+  "liveDemo": {
+    "heading": "Канвас в реальном времени",
+    "copy": "Drag-and-drop (перетаскивание) и sandbox iframe (превью) прямо в браузере.",
+    "bullets": [
+      "Three.js hero с neon light",
+      "Инспектор с настройками темы",
+      "Undo/redo и быстрый экспорт"
+    ]
+  },
+  "library": {
+    "components": ["button", "card", "modal"],
+    "cta": "Скомпилировать",
+    "notes": "component generator (генератор компонентов)"
+  },
+  "workflow": [
+    "Собери — выбери блоки и перетаскивай",
+    "Настрой — правь JSON + HBS (шаблоны)",
+    "Опубликуй — экспортируй ZIP"
+  ],
+  "showcase": [
+    { "title": "AI Launch" },
+    { "title": "Studio" },
+    { "title": "Crypto Hub" },
+    { "title": "Product Tour" },
+    { "title": "Agency Grid" },
+    { "title": "Minimal SaaS" }
+  ],
+  "socialProof": {
+    "logos": ["Cursor Labs", "Trae", "Hyperfound", "Nebula AI", "SoloOps", "GridForge"],
+    "metrics": "60 сек, чтобы собрать hero с 3D"
+  },
+  "pricing": [
+    { "id": "early", "title": "Early Access", "cta": "Запросить доступ" },
+    { "id": "pro", "title": "Pro Studio", "cta": "Запросить доступ" },
+    { "id": "enterprise", "title": "Enterprise", "cta": "Связаться" }
+  ],
+  "faq": [
+    { "q": "Что такое JustSite?", "a": "Это no-code (без кода) конструктор с JSON + HBS шаблонами." },
+    { "q": "Как работает генератор компонентов?", "a": "Данные валидируются схемой и компилируются через LightnCandy." },
+    { "q": "Можно ли подключить свои шаблоны?", "a": "Да, загрузите HBS и опишите schema." },
+    { "q": "Безопасно ли iframe (превью)?", "a": "Работает в sandbox с CSP." },
+    { "q": "Есть ли drag-and-drop (перетаскивание)?", "a": "Да, канвас поддерживает DnD, undo/redo." },
+    { "q": "Как экспортировать результат?", "a": "Через export.zip и assets-map.json." }
+  ],
+  "ctaFooter": {
+    "heading": "Готовы сделать просто?",
+    "copy": "Подпишитесь, чтобы получить ранний доступ и шаблоны.",
+    "cta": "Отправить"
+  }
+}

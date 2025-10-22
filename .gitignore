@@ -18,6 +18,7 @@ logs/
 /home/engine/project/data/projects/
 data/projects/
 public/sites/
+storage/app.db
 
 # Dependencies
 node_modules/

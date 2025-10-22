@@ -1,0 +1,22 @@
+<article class="js-card" aria-label="{{title}}">
+  {{#if image.src}}
+    <figure class="card-image">
+      <img src="{{image.src}}" alt="{{image.alt}}" loading="lazy" />
+    </figure>
+  {{/if}}
+  <div class="card-body">
+    {{#if eyebrow}}<p class="card-eyebrow">{{uppercase eyebrow}}</p>{{/if}}
+    <h2 class="card-title">{{title}}</h2>
+    {{#if text}}<p class="card-text">{{text}}</p>{{/if}}
+    {{#if items}}
+      <div class="card-items">
+        {{#each items}}
+          <div class="card-item">
+            {{#if title}}<h3>{{title}}</h3>{{/if}}
+            {{#if description}}<p>{{description}}</p>{{/if}}
+          </div>
+        {{/each}}
+      </div>
+    {{/if}}
+  </div>
+</article>
